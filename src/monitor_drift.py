@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 INFERENCE_LOG_PATH = ROOT / "data" / "monitoring" / "inference_logs.csv"
 
-REFERENCE_DATA_PATH = ROOT / "data" / "processed" / "X_train.csv"
+REFERENCE_DATA_PATH = ROOT / "data" / "reference" / "X_train.csv"
 
 SAMPLE_DATA_PATH = ROOT / "data" / "monitoring" / "scheduled_sample.csv"
 
