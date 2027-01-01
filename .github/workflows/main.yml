@@ -1,6 +1,4 @@
-
-
-name: Customer Churn MLOps - CI
+name: Customer Churn MLOps - CI/CD
 
 on:
   push:
@@ -8,6 +6,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test-and-pipeline:
@@ -103,3 +104,26 @@ jobs:
             models/metadata.json
             reports/
           if-no-files-found: warn
+
+  deploy-production:
+    needs: test-and-pipeline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production
+          fetch-depth: 0
+
+      - name: Merge main into production
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main production
+          git merge origin/main --no-edit
+          git push origin production
