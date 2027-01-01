@@ -352,13 +352,13 @@ with tab_inference:
                 prediction,
                 churn_probability,
             )
-
+            
             # Old drift results are no longer current.
             st.session_state.pop(
                 "drift_report",
                 None,
             )
-
+            st.rerun()
         except Exception as error:
 
             st.session_state.pop(
