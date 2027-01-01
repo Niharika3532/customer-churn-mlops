@@ -28,3 +28,6 @@ models/*
 /data/processed/*
 
 !models/metadata.json
+
+!reports/metrics.json
+!reports/evaluation_details.json
