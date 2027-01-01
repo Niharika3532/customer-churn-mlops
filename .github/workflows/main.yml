@@ -31,11 +31,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dvc.txt
 
-      - name: Run tests
-        run: python -m pytest tests/ -v
-
       - name: Reproduce DVC pipeline
         run: dvc repro
+
+      - name: Run tests
+        run: python -m pytest tests/ -v
 
       - name: Display DVC metrics
         run: dvc metrics show
