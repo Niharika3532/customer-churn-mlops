@@ -8,6 +8,7 @@ import streamlit as st
 
 from src.monitor_drift import (
     REFERENCE_DATA_PATH,
+    INFERENCE_LOG_PATH,
     analyze_drift,
     load_inference_logs,
     log_inference,
@@ -165,8 +166,6 @@ with col2:
         percentage(f1_macro),
     )
 
-st.sidebar.divider()
-
 st.sidebar.subheader("Log Inferences")
 
 inference_logs = load_inference_logs()
@@ -176,6 +175,13 @@ st.sidebar.metric(
     len(inference_logs),
 )
 
+if st.sidebar.button("Clear Inference Logs", type="secondary"):
+
+    if INFERENCE_LOG_PATH.exists():
+        INFERENCE_LOG_PATH.unlink()
+
+    st.sidebar.success("Inference logs cleared!")
+    st.rerun()
 
 # ==========================================================
 # 5. MAIN HEADER
