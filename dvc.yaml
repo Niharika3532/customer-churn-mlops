@@ -1,0 +1,50 @@
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - data/raw/customer_churn.csv
+    - src/data_ingestion.py
+    outs:
+    - data/ingested/customer_churn.csv
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - data/ingested/customer_churn.csv
+    - src/data_preprocessing.py
+    outs:
+    - data/processed/test.csv
+    - data/processed/train.csv
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - data/processed/test.csv
+    - data/processed/train.csv
+    - src/feature_engineering.py
+    outs:
+    - data/processed/X_test.csv
+    - data/processed/X_train.csv
+    - data/processed/y_test.csv
+    - data/processed/y_train.csv
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+    - data/processed/X_train.csv
+    - data/processed/y_train.csv
+    - params.yaml
+    - src/model_building.py
+    outs:
+    - models
+    - reports/model_comparison.md
+    - reports/model_selection.json
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+    - data/processed/X_test.csv
+    - data/processed/y_test.csv
+    - models
+    - reports/model_selection.json
+    - src/model_evaluation.py
+    outs:
+    - reports/evaluation_details.json
+    - reports/metrics.json
+    - reports/model_comparison.csv

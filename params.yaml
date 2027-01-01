@@ -1,0 +1,156 @@
+
+# ---------------------------------------------------------
+# Global settings
+# ---------------------------------------------------------
+
+test_size: 0.2
+random_state: 42
+cv_folds: 5
+n_trials: 20
+experiment_name: Customer_Churn_MLOps
+
+
+# ---------------------------------------------------------
+# Hyperparameter search spaces
+# ---------------------------------------------------------
+
+model_params:
+
+  LogisticRegression:
+    C:
+      min: 0.001
+      max: 100
+    penalty:
+      - l1
+      - l2
+    class_weight:
+      - null
+      - balanced
+    solver: liblinear
+    max_iter: 2000
+
+  DecisionTree:
+    criterion:
+      - gini
+      - entropy
+      - log_loss
+    max_depth:
+      min: 2
+      max: 30
+    min_samples_split:
+      min: 2
+      max: 20
+    min_samples_leaf:
+      min: 1
+      max: 20
+    max_features:
+      - null
+      - sqrt
+      - log2
+
+  SVM:
+    C:
+      min: 0.001
+      max: 100
+    class_weight:
+      - null
+      - balanced
+    max_iter: 5000
+
+  GaussianNB:
+    var_smoothing:
+      min: 1.0e-11
+      max: 1.0e-7
+
+  RandomForest:
+    n_estimators:
+      min: 100
+      max: 500
+      step: 50
+    criterion:
+      - gini
+      - entropy
+      - log_loss
+    max_depth:
+      min: 5
+      max: 40
+    min_samples_split:
+      min: 2
+      max: 20
+    min_samples_leaf:
+      min: 1
+      max: 20
+    max_features:
+      - sqrt
+      - log2
+      - null
+    bootstrap:
+      - true
+      - false
+
+  GradientBoosting:
+    n_estimators:
+      min: 100
+      max: 500
+      step: 50
+    learning_rate:
+      min: 0.01
+      max: 0.3
+    max_depth:
+      min: 2
+      max: 10
+    min_samples_split:
+      min: 2
+      max: 20
+    min_samples_leaf:
+      min: 1
+      max: 20
+    max_features:
+      - sqrt
+      - log2
+      - null
+    subsample:
+      min: 0.5
+      max: 1.0
+
+
+# ---------------------------------------------------------
+# Automated multi-criteria champion selection
+# ---------------------------------------------------------
+
+selection:
+
+  # Maximum allowed train-validation accuracy gap
+  max_accuracy_gap_pct: 5.0
+
+  # Accuracy tolerance for selecting finalists
+  accuracy_tolerance_pct: 1.0
+
+  # Model selection weights
+  weights:
+    model_size_mb: 0.4
+    training_time_seconds: 0.3
+    prediction_time_ms: 0.3
+
+  # Fallback if no model passes the accuracy-gap rule
+  fallback_if_none_eligible: smallest_gap
+
+  # Optuna search objective settings
+  gap_penalty_in_search: true
+  gap_penalty_weight: 1.0
+
+
+# ---------------------------------------------------------
+# Timing measurement settings
+# ---------------------------------------------------------
+
+measurement:
+
+  # Number of times to measure model training
+  training_time_repeats: 3
+
+  # Number of training rows used for prediction latency
+  prediction_n_samples: 50
+
+  # Number of prediction timing repetitions
+  prediction_repeats: 5

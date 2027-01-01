@@ -1,0 +1,16 @@
+# Model artifacts managed by DVC
+/models
+
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# MLflow local tracking
+mlflow.db
+mlruns/
+
+# IDE
+.vscode/

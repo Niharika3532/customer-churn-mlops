@@ -1,0 +1,140 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: data/raw/customer_churn.csv
+      hash: md5
+      md5: 55289b95d9b4310f554778c725097c5b
+      size: 3282220
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: 61f85128dd5adadfa80962fd4e3fbb97
+      size: 1472
+    outs:
+    - path: data/ingested/customer_churn.csv
+      hash: md5
+      md5: 0432ab48d7ab4db377fb4c75badd790b
+      size: 2668845
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - path: data/ingested/customer_churn.csv
+      hash: md5
+      md5: 0432ab48d7ab4db377fb4c75badd790b
+      size: 2668845
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: b3a7ab6800c39f247b1b6ae6be3f1a7e
+      size: 1933
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: b2875d8bab803f80d3aa10f0fae4fa4b
+      size: 534040
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 4183377781a172501a25320bf37ca2ab
+      size: 2134919
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: b2875d8bab803f80d3aa10f0fae4fa4b
+      size: 534040
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 4183377781a172501a25320bf37ca2ab
+      size: 2134919
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: 4ea3356fa88b8736cc630aff1e90a526
+      size: 2175
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 2a2811d7c55b9c3047ddb60d1813e6a5
+      size: 508284
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 756360c79e1d3ecc7a2e8f8285e10972
+      size: 2031915
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 861404926c425faea7f007b4122e644e
+      size: 25756
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 5197a67ab4a63b36dfa0563fe80595ec
+      size: 103004
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 756360c79e1d3ecc7a2e8f8285e10972
+      size: 2031915
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 5197a67ab4a63b36dfa0563fe80595ec
+      size: 103004
+    - path: params.yaml
+      hash: md5
+      md5: a041abc511cb189840ce0b43644f91fd
+      size: 2851
+    - path: src/model_building.py
+      hash: md5
+      md5: 548c87e6ff458314925a43cbaedf4ec2
+      size: 34018
+    outs:
+    - path: models
+      hash: md5
+      md5: e51eb10f99bd0a1db2dc7bf827a95527.dir
+      size: 38749531
+      nfiles: 28
+    - path: reports/model_comparison.md
+      hash: md5
+      md5: 54087f27c79946ed31c6611650a3badf
+      size: 801
+    - path: reports/model_selection.json
+      hash: md5
+      md5: a748aa0894323fecf6e742fa6702ffa7
+      size: 1652
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 2a2811d7c55b9c3047ddb60d1813e6a5
+      size: 508284
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 861404926c425faea7f007b4122e644e
+      size: 25756
+    - path: models
+      hash: md5
+      md5: e51eb10f99bd0a1db2dc7bf827a95527.dir
+      size: 38749531
+      nfiles: 28
+    - path: reports/model_selection.json
+      hash: md5
+      md5: a748aa0894323fecf6e742fa6702ffa7
+      size: 1652
+    - path: src/model_evaluation.py
+      hash: md5
+      md5: de2bc0d3ff97e0affbdb4f46f5184233
+      size: 11391
+    outs:
+    - path: reports/evaluation_details.json
+      hash: md5
+      md5: 5bf5127f2a383cd90e63962edf25812a
+      size: 5903
+    - path: reports/metrics.json
+      hash: md5
+      md5: c1a857a620ce94e1da722ae9cdf0f035
+      size: 3366
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: 62c6780c3ba90bc8a1d58c84d37e857d
+      size: 1205
