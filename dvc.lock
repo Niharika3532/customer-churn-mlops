@@ -5,8 +5,8 @@ stages:
     deps:
     - path: data/raw/customer_churn.csv
       hash: md5
-      md5: 55289b95d9b4310f554778c725097c5b
-      size: 3282220
+      md5: af49c4390444a95d4bdcf1503fdc88a6
+      size: 3217845
     - path: src/data_ingestion.py
       hash: md5
       md5: 61f85128dd5adadfa80962fd4e3fbb97
@@ -88,19 +88,48 @@ stages:
       md5: 548c87e6ff458314925a43cbaedf4ec2
       size: 34018
     outs:
-    - path: models
+    - path: models/DecisionTree
       hash: md5
-      md5: e51eb10f99bd0a1db2dc7bf827a95527.dir
-      size: 38749531
-      nfiles: 28
+      md5: 550770ec901ad0f4ebd9c8bd5fc0fc10.dir
+      size: 19962
+      nfiles: 4
+    - path: models/GaussianNB
+      hash: md5
+      md5: 5e47ae071d0e0601ffef0ce37a2d88f9.dir
+      size: 6081
+      nfiles: 4
+    - path: models/GradientBoosting
+      hash: md5
+      md5: ab04716e98609377f52d852018fa12e3.dir
+      size: 1770905
+      nfiles: 4
+    - path: models/LogisticRegression
+      hash: md5
+      md5: 48850021b7998c8d06ff030b9804a926.dir
+      size: 5706
+      nfiles: 4
+    - path: models/RandomForest
+      hash: md5
+      md5: aa2bf980a06585e9900ebb32fd62918b.dir
+      size: 36921379
+      nfiles: 4
+    - path: models/SVM
+      hash: md5
+      md5: 21500ab14f5df4ab2c2221158dea91c5.dir
+      size: 5538
+      nfiles: 4
+    - path: models/requirements.txt
+      hash: md5
+      md5: 2964a5555304a997890bf6d1845d2d6c
+      size: 61
     - path: reports/model_comparison.md
       hash: md5
-      md5: 54087f27c79946ed31c6611650a3badf
+      md5: c18e6642dbe84af2e39b5b7cbc51af5c
       size: 801
     - path: reports/model_selection.json
       hash: md5
-      md5: a748aa0894323fecf6e742fa6702ffa7
-      size: 1652
+      md5: a5fc52a56e25e3f31738f4e810fa0db8
+      size: 1648
   model_evaluation:
     cmd: python src/model_evaluation.py
     deps:
@@ -112,15 +141,40 @@ stages:
       hash: md5
       md5: 861404926c425faea7f007b4122e644e
       size: 25756
-    - path: models
+    - path: models/DecisionTree
       hash: md5
-      md5: e51eb10f99bd0a1db2dc7bf827a95527.dir
-      size: 38749531
-      nfiles: 28
+      md5: 550770ec901ad0f4ebd9c8bd5fc0fc10.dir
+      size: 19962
+      nfiles: 4
+    - path: models/GaussianNB
+      hash: md5
+      md5: 5e47ae071d0e0601ffef0ce37a2d88f9.dir
+      size: 6081
+      nfiles: 4
+    - path: models/GradientBoosting
+      hash: md5
+      md5: ab04716e98609377f52d852018fa12e3.dir
+      size: 1770905
+      nfiles: 4
+    - path: models/LogisticRegression
+      hash: md5
+      md5: 48850021b7998c8d06ff030b9804a926.dir
+      size: 5706
+      nfiles: 4
+    - path: models/RandomForest
+      hash: md5
+      md5: aa2bf980a06585e9900ebb32fd62918b.dir
+      size: 36921379
+      nfiles: 4
+    - path: models/SVM
+      hash: md5
+      md5: 21500ab14f5df4ab2c2221158dea91c5.dir
+      size: 5538
+      nfiles: 4
     - path: reports/model_selection.json
       hash: md5
-      md5: a748aa0894323fecf6e742fa6702ffa7
-      size: 1652
+      md5: a5fc52a56e25e3f31738f4e810fa0db8
+      size: 1648
     - path: src/model_evaluation.py
       hash: md5
       md5: de2bc0d3ff97e0affbdb4f46f5184233
@@ -132,9 +186,9 @@ stages:
       size: 5903
     - path: reports/metrics.json
       hash: md5
-      md5: c1a857a620ce94e1da722ae9cdf0f035
-      size: 3366
+      md5: a1e8b3210cd876b1c5d671568b9bdabd
+      size: 3367
     - path: reports/model_comparison.csv
       hash: md5
-      md5: 62c6780c3ba90bc8a1d58c84d37e857d
-      size: 1205
+      md5: 64302ac1727f1af82d1eaf87950dbe1e
+      size: 1206
