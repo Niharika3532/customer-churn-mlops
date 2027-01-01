@@ -14,3 +14,4 @@ mlruns/
 
 # IDE
 .vscode/
+data/monitoring/
