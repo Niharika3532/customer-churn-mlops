@@ -61,6 +61,4 @@ stages:
       - reports/model_selection.json
       - src/model_evaluation.py
     outs:
-      - reports/evaluation_details.json
-      - reports/metrics.json
       - reports/model_comparison.csv
