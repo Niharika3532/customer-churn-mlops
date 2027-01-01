@@ -1,0 +1,105 @@
+
+
+name: Customer Churn MLOps - CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dvc.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dvc.txt
+
+      - name: Run tests
+        run: python -m pytest tests/ -v
+
+      - name: Reproduce DVC pipeline
+        run: dvc repro
+
+      - name: Display DVC metrics
+        run: dvc metrics show
+
+      - name: Validate model quality
+        run: |
+          python - <<'PY'
+          import json
+          import yaml
+          from pathlib import Path
+
+          with open("reports/metrics.json") as f:
+              metrics = json.load(f)
+
+          with open("reports/model_selection.json") as f:
+              selection = json.load(f)
+
+          with open("models/metadata.json") as f:
+              metadata = json.load(f)
+
+          with open("params.yaml") as f:
+              params = yaml.safe_load(f)
+
+          champion = metrics["champion_model"]
+          model = metrics["models"][champion]
+          policy = params["selection"]
+
+          assert champion == selection["champion_model"], \
+              "Champion mismatch in reports"
+
+          assert champion == metadata["model_name"], \
+              "Champion mismatch in metadata"
+
+          assert metadata["model_id"] == selection["champion_model_id"], \
+              "Model ID mismatch"
+
+          assert model["is_champion"], \
+              "Champion flag is not set"
+
+          assert 0 <= model["test_accuracy"] <= 100, \
+              "Invalid test accuracy"
+
+          assert model["accuracy_gap"] <= policy["max_accuracy_gap_pct"], \
+              "Accuracy gap exceeds configured limit"
+
+          assert Path("models/model.pkl").exists(), \
+              "Champion model file missing"
+
+          assert Path("models/preprocessor.pkl").exists(), \
+              "Preprocessor file missing"
+
+          print(f"Quality gate passed: {champion}")
+          print(f"Test accuracy: {model['test_accuracy']:.2f}%")
+          print(f"Accuracy gap: {model['accuracy_gap']:.4f}%")
+          PY
+
+      - name: Upload model and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: customer-churn-model-and-reports
+          path: |
+            models/model.pkl
+            models/preprocessor.pkl
+            models/metadata.json
+            reports/
+          if-no-files-found: warn

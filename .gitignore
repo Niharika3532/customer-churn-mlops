@@ -1,18 +1,31 @@
-# Model artifacts managed by DVC
-/models
-
-# Python virtual environment
+# Python
 .venv/
-
-# Python cache
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
-# MLflow local tracking
+# MLflow
 mlflow.db
 mlruns/
+mlartifacts/
 
 # IDE
 .vscode/
-data/monitoring/
 .agents/
+
+# Monitoring
+data/monitoring/
+
+# Model artifacts
+*.pkl
+models/*
+!models/model.pkl
+!models/preprocessor.pkl
+
+# Processed data
+/data/ingested/
+/data/processed/*
+!data/processed/train.csv
+!data/processed/test.csv!models/metadata.json
+
+!models/metadata.json

@@ -1,6 +1,9 @@
 
-from pathlib import Path
+
+import argparse
+import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pandas as pd
 from scipy.stats import ks_2samp, chi2_contingency
@@ -13,7 +16,12 @@ from scipy.stats import ks_2samp, chi2_contingency
 ROOT = Path(__file__).resolve().parent.parent
 
 INFERENCE_LOG_PATH = ROOT / "data" / "monitoring" / "inference_logs.csv"
+
 REFERENCE_DATA_PATH = ROOT / "data" / "processed" / "X_train.csv"
+
+SAMPLE_DATA_PATH = ROOT / "data" / "monitoring" / "scheduled_sample.csv"
+
+DRIFT_REPORT_PATH = ROOT / "reports" / "drift_report.json"
 
 
 # --------------------------------------------------
@@ -205,3 +213,247 @@ def analyze_drift(reference_df, current_df):
         "drift_share_pct": round(drift_share_pct, 2),
         "features": feature_results,
     }
+
+
+# --------------------------------------------------
+# GENERATE SAMPLE MONITORING DATA
+# --------------------------------------------------
+
+def generate_sample_data(
+    reference_path=REFERENCE_DATA_PATH,
+    output_path=SAMPLE_DATA_PATH,
+    sample_size=500,
+    simulate_drift=False,
+    random_state=42,
+):
+
+    if sample_size <= 0:
+        raise ValueError("Sample size must be greater than zero.")
+
+    reference_df = pd.read_csv(reference_path)
+
+    required_features = (
+        NUMERICAL_FEATURES + CATEGORICAL_FEATURES
+    )
+
+    missing = [
+        feature
+        for feature in required_features
+        if feature not in reference_df.columns
+    ]
+
+    if missing:
+        raise ValueError(
+            f"Reference data is missing features: {missing}"
+        )
+
+    current_df = reference_df.sample(
+        n=sample_size,
+        replace=sample_size > len(reference_df),
+        random_state=random_state,
+    ).reset_index(drop=True)
+
+    # Artificially change feature distributions for testing.
+    if simulate_drift:
+
+        for feature in NUMERICAL_FEATURES:
+            current_df[feature] = reference_df[
+                feature
+            ].quantile(0.95)
+
+        for feature in CATEGORICAL_FEATURES:
+            current_df[feature] = (
+                reference_df[feature].mode().iloc[0]
+            )
+
+    output_path = Path(output_path)
+
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    current_df.to_csv(
+        output_path,
+        index=False,
+    )
+
+    print(f"Sample data created: {output_path}")
+    print(f"Sample records: {len(current_df)}")
+
+    if simulate_drift:
+        print("Artificial drift simulation: enabled")
+    else:
+        print("Artificial drift simulation: disabled")
+
+    return current_df
+
+
+# --------------------------------------------------
+# GENERATE DRIFT REPORT
+# --------------------------------------------------
+
+def generate_drift_report(
+    reference_path=REFERENCE_DATA_PATH,
+    current_path=INFERENCE_LOG_PATH,
+    report_path=DRIFT_REPORT_PATH,
+):
+
+    reference_path = Path(reference_path)
+    current_path = Path(current_path)
+    report_path = Path(report_path)
+
+    if not reference_path.exists():
+        raise FileNotFoundError(
+            f"Reference data not found: {reference_path}"
+        )
+
+    if not current_path.exists():
+        raise FileNotFoundError(
+            f"Current monitoring data not found: {current_path}"
+        )
+
+    reference_df = pd.read_csv(reference_path)
+    current_df = pd.read_csv(current_path)
+
+    if current_df.empty:
+        raise ValueError("Current monitoring data is empty.")
+
+    required_features = (
+        NUMERICAL_FEATURES + CATEGORICAL_FEATURES
+    )
+
+    missing = [
+        feature
+        for feature in required_features
+        if feature not in current_df.columns
+    ]
+
+    if missing:
+        raise ValueError(
+            f"Current data is missing features: {missing}"
+        )
+
+    result = analyze_drift(
+        reference_df,
+        current_df,
+    )
+
+    report = {
+        "generated_at": datetime.now(
+            timezone.utc
+        ).isoformat(),
+        "reference_data": str(reference_path),
+        "current_data": str(current_path),
+        "reference_records": len(reference_df),
+        "current_records": len(current_df),
+        **result,
+    }
+
+    report_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    with open(report_path, "w") as file:
+        json.dump(
+            report,
+            file,
+            indent=4,
+        )
+
+    print("\nDrift monitoring completed.")
+    print(
+        f"Dataset drift detected: "
+        f"{result['dataset_drift_detected']}"
+    )
+    print(
+        f"Drifted features: "
+        f"{result['drifted_features']}/"
+        f"{result['total_features']}"
+    )
+    print(
+        f"Drift share: "
+        f"{result['drift_share_pct']}%"
+    )
+    print(f"Drift report saved: {report_path}")
+
+    return report
+
+
+# --------------------------------------------------
+# COMMAND-LINE INTERFACE
+# --------------------------------------------------
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description="Customer Churn Data Drift Monitoring"
+    )
+
+    parser.add_argument(
+        "--generate-sample-data",
+        action="store_true",
+        help="Generate sample monitoring data.",
+    )
+
+    parser.add_argument(
+        "--simulate-drift",
+        action="store_true",
+        help="Introduce artificial drift into sample data.",
+    )
+
+    parser.add_argument(
+        "--sample-size",
+        type=int,
+        default=500,
+        help="Number of sample records to generate.",
+    )
+
+    parser.add_argument(
+        "--current-data",
+        type=Path,
+        default=None,
+        help="Path to current monitoring data.",
+    )
+
+    parser.add_argument(
+        "--report",
+        type=Path,
+        default=DRIFT_REPORT_PATH,
+        help="Path to save the drift report.",
+    )
+
+    args = parser.parse_args()
+
+    if args.simulate_drift and not args.generate_sample_data:
+        parser.error(
+            "--simulate-drift requires --generate-sample-data"
+        )
+
+    if args.generate_sample_data:
+
+        current_df = generate_sample_data(
+            sample_size=args.sample_size,
+            simulate_drift=args.simulate_drift,
+        )
+
+        current_path = SAMPLE_DATA_PATH
+
+    else:
+
+        current_path = (
+            args.current_data
+            if args.current_data is not None
+            else INFERENCE_LOG_PATH
+        )
+
+    generate_drift_report(
+        reference_path=REFERENCE_DATA_PATH,
+        current_path=current_path,
+        report_path=args.report,
+    )
+
+
+if __name__ == "__main__":
+    main()

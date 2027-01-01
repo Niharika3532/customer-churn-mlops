@@ -1,0 +1,165 @@
+
+name: Customer Churn - Scheduled Drift Monitoring and Retraining
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+
+  workflow_dispatch:
+    inputs:
+      simulate_drift:
+        description: "Simulate artificial data drift"
+        required: true
+        type: boolean
+        default: false
+
+      force_retrain:
+        description: "Force model retraining"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  drift-monitoring:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dvc.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dvc.txt
+
+      - name: Generate monitoring sample
+        run: |
+          python src/monitor_drift.py \
+            --generate-sample-data \
+            --sample-size 500 \
+            ${{ inputs.simulate_drift == true && '--simulate-drift' || '' }}
+
+      - name: Detect data drift
+        id: drift
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report_path = Path("reports/drift_report.json")
+
+          with open(report_path) as f:
+              report = json.load(f)
+
+          detected = report["dataset_drift_detected"]
+
+          print(f"Dataset drift detected: {detected}")
+          print(f"Drifted features: {report['drifted_features']}")
+          print(f"Drift share: {report['drift_share_pct']}%")
+
+          with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"drift_detected={str(detected).lower()}\n")
+          PY
+
+      - name: Decide whether to retrain
+        id: decision
+        run: |
+          if [ "${{ steps.drift.outputs.drift_detected }}" = "true" ] || [ "${{ inputs.force_retrain }}" = "true" ]; then
+            echo "retrain=true" >> "$GITHUB_OUTPUT"
+            echo "Retraining required."
+          else
+            echo "retrain=false" >> "$GITHUB_OUTPUT"
+            echo "No retraining required."
+          fi
+
+      - name: Run tests
+        if: steps.decision.outputs.retrain == 'true'
+        run: python -m pytest tests/ -v
+
+      - name: Retrain model
+        if: steps.decision.outputs.retrain == 'true'
+        run: dvc repro --force
+
+      - name: Validate retrained model
+        if: steps.decision.outputs.retrain == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          import yaml
+          from pathlib import Path
+
+          with open("reports/metrics.json") as f:
+              metrics = json.load(f)
+
+          with open("reports/model_selection.json") as f:
+              selection = json.load(f)
+
+          with open("models/metadata.json") as f:
+              metadata = json.load(f)
+
+          with open("params.yaml") as f:
+              params = yaml.safe_load(f)
+
+          champion = metrics["champion_model"]
+          model = metrics["models"][champion]
+          policy = params["selection"]
+
+          assert champion == selection["champion_model"]
+          assert champion == metadata["model_name"]
+          assert metadata["model_id"] == selection["champion_model_id"]
+          assert model["is_champion"]
+          assert 0 <= model["test_accuracy"] <= 100
+          assert model["accuracy_gap"] <= policy["max_accuracy_gap_pct"]
+          assert Path("models/model.pkl").exists()
+          assert Path("models/preprocessor.pkl").exists()
+
+          print(f"Retrained model quality passed: {champion}")
+          print(f"Test accuracy: {model['test_accuracy']:.2f}%")
+          PY
+
+      - name: Commit updated model and reports
+        if: steps.decision.outputs.retrain == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add dvc.lock models/model.pkl models/preprocessor.pkl models/metadata.json reports/
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Automated model retraining after drift monitoring"
+            git push origin HEAD:main
+          else
+            echo "No tracked changes to commit."
+          fi
+
+      - name: Create drift alert issue
+        if: steps.drift.outputs.drift_detected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Customer churn data drift detected" \
+            --body "Scheduled monitoring detected data drift. Please review reports/drift_report.json and the monitoring results."
+
+      - name: Upload monitoring reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: customer-churn-monitoring-reports
+          path: reports/drift_report.json
+          if-no-files-found: warn
