@@ -1,94 +1,94 @@
 {
-    "generated_at": "2027-01-01T14:17:08.565174+00:00",
-    "reference_data": "/home/niha/projects/customer-churn-mlops/data/processed/X_train.csv",
-    "current_data": "/home/niha/projects/customer-churn-mlops/data/monitoring/scheduled_sample.csv",
+    "generated_at": "2027-01-02T05:40:06.042673+00:00",
+    "reference_data": "/home/runner/work/customer-churn-mlops/customer-churn-mlops/data/reference/X_train.csv",
+    "current_data": "/home/runner/work/customer-churn-mlops/customer-churn-mlops/data/monitoring/scheduled_sample.csv",
     "reference_records": 51499,
     "current_records": 500,
-    "dataset_drift_detected": false,
-    "drifted_features": 0,
+    "dataset_drift_detected": true,
+    "drifted_features": 9,
     "total_features": 9,
-    "drift_share_pct": 0.0,
+    "drift_share_pct": 100.0,
     "features": {
         "Age": {
             "test": "KS test",
-            "p_value": 0.41691938322134015,
-            "statistic": 0.039346045554282616,
+            "p_value": 0.0,
+            "statistic": 0.9313384725917008,
             "reference_mean": 42.03196178566574,
-            "current_mean": 42.898,
-            "mean_shift": 0.8660382143342602,
-            "drift_detected": false
+            "current_mean": 63.0,
+            "mean_shift": 20.968038214334257,
+            "drift_detected": true
         },
         "Tenure": {
             "test": "KS test",
-            "p_value": 0.7284565412401589,
-            "statistic": 0.030666653721431514,
+            "p_value": 0.0,
+            "statistic": 0.9474941260995359,
             "reference_mean": 32.00949533000641,
-            "current_mean": 32.474,
-            "mean_shift": 0.4645046699935875,
-            "drift_detected": false
+            "current_mean": 58.0,
+            "mean_shift": 25.99050466999359,
+            "drift_detected": true
         },
         "Usage Frequency": {
             "test": "KS test",
-            "p_value": 0.8022411040688033,
-            "statistic": 0.028588166760519618,
+            "p_value": 0.0,
+            "statistic": 0.9351249538825996,
             "reference_mean": 15.06805957397231,
-            "current_mean": 15.4,
-            "mean_shift": 0.3319404260276908,
-            "drift_detected": false
+            "current_mean": 29.0,
+            "mean_shift": 13.93194042602769,
+            "drift_detected": true
         },
         "Support Calls": {
             "test": "KS test",
-            "p_value": 0.7947506698702256,
-            "statistic": 0.028807549661158394,
+            "p_value": 0.0,
+            "statistic": 0.898735897784423,
             "reference_mean": 5.396551389347366,
-            "current_mean": 5.456,
-            "mean_shift": 0.05944861065263485,
-            "drift_detected": false
+            "current_mean": 10.0,
+            "mean_shift": 4.603448610652634,
+            "drift_detected": true
         },
         "Payment Delay": {
             "test": "KS test",
-            "p_value": 0.6670086555930081,
-            "statistic": 0.032318180935552165,
+            "p_value": 0.0,
+            "statistic": 0.9142507621507213,
             "reference_mean": 17.124623779102507,
-            "current_mean": 16.724,
-            "mean_shift": -0.40062377910250646,
-            "drift_detected": false
+            "current_mean": 29.0,
+            "mean_shift": 11.875376220897493,
+            "drift_detected": true
         },
         "Total Spend": {
             "test": "KS test",
-            "p_value": 0.25287047065244905,
-            "statistic": 0.0453465892541603,
+            "p_value": 0.0,
+            "statistic": 0.9497660148740752,
             "reference_mean": 540.983087050234,
-            "current_mean": 560.73,
-            "mean_shift": 19.746912949766056,
-            "drift_detected": false
+            "current_mean": 952.0,
+            "mean_shift": 411.01691294976604,
+            "drift_detected": true
         },
         "Gender": {
             "test": "Chi-square test",
-            "p_value": 0.3256908360667107,
-            "statistic": 0.9659559193433891,
+            "p_value": 2.459274821086008e-95,
+            "statistic": 429.1733577098799,
             "reference_mean": null,
             "current_mean": null,
             "mean_shift": null,
-            "drift_detected": false
+            "drift_detected": true
         },
         "Subscription Type": {
             "test": "Chi-square test",
-            "p_value": 0.6313193262424095,
-            "statistic": 0.9198869613448047,
+            "p_value": 1.649780989075697e-212,
+            "statistic": 975.2947943390573,
             "reference_mean": null,
             "current_mean": null,
             "mean_shift": null,
-            "drift_detected": false
+            "drift_detected": true
         },
         "Contract Length": {
             "test": "Chi-square test",
-            "p_value": 0.10923083595340388,
-            "statistic": 4.428583750015066,
+            "p_value": 3.9319362302140416e-203,
+            "statistic": 932.111283787586,
             "reference_mean": null,
             "current_mean": null,
             "mean_shift": null,
-            "drift_detected": false
+            "drift_detected": true
         }
     }
 }
