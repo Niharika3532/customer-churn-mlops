@@ -400,7 +400,7 @@ The project includes an interactive Streamlit dashboard for customer churn predi
 
 **Live Application:**
 
-[Open Customer Churn Prediction Dashboard](https://customer-churn-mlops-y8fer9vfqfurted7do7uj.streamlit.app/)
+https://customer-churn-mlops-uqyly4che7r7adkwrx3sfq.streamlit.app/
 
 The dashboard contains four independent sections.
 
