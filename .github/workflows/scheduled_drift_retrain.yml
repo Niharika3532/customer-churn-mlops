@@ -87,13 +87,13 @@ jobs:
             echo "No retraining required."
           fi
 
-      - name: Run tests
-        if: steps.decision.outputs.retrain == 'true'
-        run: python -m pytest tests/ -v
-
       - name: Retrain model
         if: steps.decision.outputs.retrain == 'true'
         run: dvc repro --force
+
+      - name: Run tests
+        if: steps.decision.outputs.retrain == 'true'
+        run: python -m pytest tests/ -v
 
       - name: Validate retrained model
         if: steps.decision.outputs.retrain == 'true'
